@@ -24,6 +24,12 @@ class RolesSeeder extends Seeder
                     'gestionar_estudiantes',
                     'gestionar_roles',
                     'gestionar_permisos',
+                    // Disciplina
+                    'gestionar_disciplina','ver_disciplina',
+                    // Notas
+                    'gestionar_notas','modificar_notas','ver_notas',
+                    // Orientación psicológica
+                    'gestionar_orientacion','ver_orientacion',
                     'configurar_sistema',
                     'ver_logs_sistema',
                     'hacer_respaldos',
@@ -46,6 +52,11 @@ class RolesSeeder extends Seeder
                     'matricular_estudiantes',
                     'asignar_materias',
                     'aprobar_notas',
+                    'gestionar_notas','modificar_notas','ver_notas',
+                    // Disciplina
+                    'gestionar_disciplina','ver_disciplina',
+                    // Orientación
+                    'gestionar_orientacion','ver_orientacion',
                     'gestionar_horarios',
                     'gestionar_periodos',
                     'aprobar_sanciones',
@@ -68,6 +79,7 @@ class RolesSeeder extends Seeder
                 'permisos' => [
                     'ver_estudiantes',
                     'gestionar_disciplina',
+                    'ver_disciplina',
                     'ver_reportes_disciplinarios',
                     'aprobar_sanciones',
                     'justificar_inasistencias',
@@ -89,6 +101,11 @@ class RolesSeeder extends Seeder
                     'gestionar_periodos',
                     'aprobar_notas',
                     'ver_notas',
+                    'gestionar_notas','modificar_notas',
+                    // Disciplina (académico también gestiona)
+                    'gestionar_disciplina','ver_disciplina',
+                    // Orientación (ver y apoyar seguimiento)
+                    'ver_orientacion','gestionar_orientacion',
                     'ver_historial_academico',
                     'ver_reportes_academicos',
                     'generar_reportes',
@@ -105,6 +122,11 @@ class RolesSeeder extends Seeder
                     'ver_estudiantes',
                     'registrar_notas',
                     'ver_notas',
+                    'modificar_notas',
+                    // Disciplina (docente reporta y ve propios)
+                    'reportar_incidente','ver_disciplina',
+                    // Orientación (ver casos de sus estudiantes)
+                    'ver_orientacion',
                     'crear_actividades',
                     'ver_horarios',
                     'gestionar_asistencia',
@@ -123,6 +145,9 @@ class RolesSeeder extends Seeder
                 'descripcion' => 'Estudiante del colegio',
                 'permisos' => [
                     'ver_notas',
+                    'solicitar_orientacion','ver_orientacion',
+                    // Disciplina (ver propios)
+                    'ver_disciplina',
                     'ver_horarios',
                     'ver_actividades',
                     'ver_comunicados',
@@ -137,6 +162,9 @@ class RolesSeeder extends Seeder
                 'descripcion' => 'Padre, madre o acudiente responsable del estudiante',
                 'permisos' => [
                     'ver_notas',
+                    'ver_orientacion',
+                    // Disciplina (acudiente ve y apela)
+                    'ver_disciplina','apelar_sancion',
                     'ver_horarios',
                     'ver_estudiantes',
                     'ver_historial_academico',
@@ -151,7 +179,20 @@ class RolesSeeder extends Seeder
                     'cambiar_contrasena',
                     'ver_notificaciones'
                 ]
-            ]
+            ],
+            [
+                'nombre' => 'Orientador',
+                'descripcion' => 'Profesional de orientación psicológica encargado de atender y dar seguimiento a casos',
+                'permisos' => [
+                    'ver_estudiantes',
+                    'gestionar_orientacion', // revisar, asignar, reprogramar, realizar, registrar, evaluar
+                    'ver_orientacion',
+                    // Disciplina (orientador solo visualiza si se desea)
+                    'ver_disciplina',
+                    'enviar_comunicados',
+                    'ver_notificaciones'
+                ]
+            ],
         ];
 
         foreach ($roles as $rol) {

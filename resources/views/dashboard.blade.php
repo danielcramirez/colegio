@@ -1,311 +1,160 @@
 @extends('layouts.app')
 
+
 @section('title', 'Dashboard - Colegio')
 
 @section('content')
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="{{ route('dashboard') }}">
-            <i class="fas fa-file-invoice-dollar me-2"></i>Colegio
-        </a>
-        
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                @php 
-                    $rolTop = App\Models\RolesModel::find(Auth::user()->roles_id);
-                    $pendMat = ($rolTop && $rolTop->nombre === 'Acudiente') 
-                        ? App\Models\MatriculaAcudiente::where('user_id', Auth::id())->where('estado','pendiente')->count() 
-                        : 0;
-                @endphp
-                @if($rolTop && $rolTop->nombre === 'Acudiente')
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="matriculasDropdown" role="button" data-bs-toggle="dropdown">
-                        <i class="fas fa-folder me-1"></i>Matrículas
-                        @if($pendMat > 0)
-                            <span class="badge rounded-pill bg-warning text-dark ms-1">{{ $pendMat }}</span>
-                        @endif
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="matriculasDropdown">
-                        <li>
-                            <a class="dropdown-item" href="{{ route('matriculas.index') }}">
-                                <i class="fas fa-list me-1"></i>Mis Matrículas
-                            @if($pendMat > 0)<span class="badge bg-warning text-dark ms-1">{{ $pendMat }}</span>@endif</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="{{ route('matriculas.crear') }}">
-                                <i class="fas fa-file-upload me-1"></i>Nueva Matrícula
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                @endif
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                        <i class="fas fa-user me-1"></i>{{ Auth::user()->name }}
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <a class="dropdown-item" href="#">
-                                <i class="fas fa-user-cog me-1"></i>Perfil
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="#">
-                                <i class="fas fa-cog me-1"></i>Configuración
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item" href="{{ route('logout') }}" 
-                               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                <i class="fas fa-sign-out-alt me-1"></i>Cerrar Sesión
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
+
+<div class="dashboard-wrapper container-fluid py-4">
+    <div class="dashboard-header mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <h2 class="dashboard-title mb-1">¡Bienvenido, Administrador!</h2>
+            <p class="dashboard-subtitle mb-0">Resumen operacional y acciones rápidas</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary" id="refreshMetrics"><i class="fas fa-sync me-1"></i>Actualizar</button>
+            <button class="btn btn-sm btn-outline-secondary" id="toggleDark"><i class="fas fa-moon me-1"></i>Modo oscuro</button>
         </div>
     </div>
-</nav>
 
-<div class="container-fluid">
-    @php
-        $usuario = Auth::user();
-        $rol = App\Models\RolesModel::find($usuario->roles_id);
-    @endphp
-    <div class="row">
-        <!-- Sidebar -->
-        <div class="col-md-3 col-lg-2 p-0">
-            <div class="sidebar">
-                <div class="p-3">
-                    <h6 class="text-white-50 text-uppercase">Menú Principal</h6>
-                </div>
-                <nav class="nav flex-column px-3">
-                    <a class="nav-link active" href="{{ route('dashboard') }}">
-                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
-                    </a>
-                    @if($rol && $rol->nombre === 'Acudiente')
-                        <a class="nav-link" href="{{ route('matriculas.index') }}">
-                            <i class="fas fa-folder-open me-2"></i>Mis Matrículas
-                        </a>
-                    @endif
-                    @if($rol)
-                        @if($rol->tienePermiso('gestionar_usuarios'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-users-cog me-2"></i>Gestión de Usuarios
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_estudiantes'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-user-graduate me-2"></i>Estudiantes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_docentes'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-chalkboard-teacher me-2"></i>Docentes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_roles'))
-                            <a class="nav-link" href="{{ route('roles.index') }}">
-                                <i class="fas fa-user-shield me-2"></i>Roles y Permisos
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('matricular_estudiantes'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-user-check me-2"></i>Matricular Estudiantes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_materias'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-book-open me-2"></i>Materias
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_cursos'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-layer-group me-2"></i>Cursos
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_horarios'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-calendar-alt me-2"></i>Horarios
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_disciplina'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-gavel me-2"></i>Disciplina
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('ver_reportes_generales'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-chart-bar me-2"></i>Reportes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_pagos'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-money-bill-wave me-2"></i>Pagos
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('configurar_sistema'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-cog me-2"></i>Configuración
-                            </a>
-                        @endif
-                        @if($rol && $rol->nombre === 'Acudiente')
-                            <a class="nav-link" href="{{ route('matriculas.crear') }}">
-                                <i class="fas fa-file-upload me-2"></i>Matrícula (Cargar Documentos)
-                            </a>
-                        @endif
-                    @endif
-                </nav>
-            </div>
-        </div>
-
-        <!-- Main Content -->
-        <div class="col-md-9 col-lg-10">
-            <div class="main-content p-4">
-                <!-- Welcome Section -->
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <h1 class="h3 text-dark">¡Bienvenido, {{ Auth::user()->name }}!</h1>
-                        <p class="text-muted">Gestiona tus Colegio de manera eficiente</p>
-                    </div>
-                </div>
-
-                <!-- Statistics Cards -->
-                <div class="row mb-4">
-                    <div class="col-md-3 mb-3">
-                        <div class="card border-0 shadow-sm h-100">
-                            <div class="card-body text-center">
-                                <div class="text-primary mb-2">
-                                    <i class="fas fa-file-invoice fa-2x"></i>
-                                </div>
-                                <h5 class="card-title">Total Cuentas</h5>
-                                <h3 class="text-primary">0</h3>
-                                <small class="text-muted">Cuentas registradas</small>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-3 mb-3">
-                        <div class="card border-0 shadow-sm h-100">
-                            <div class="card-body text-center">
-                                <div class="text-success mb-2">
-                                    <i class="fas fa-check-circle fa-2x"></i>
-                                </div>
-                                <h5 class="card-title">Pagadas</h5>
-                                <h3 class="text-success">0</h3>
-                                <small class="text-muted">Cuentas pagadas</small>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-3 mb-3">
-                        <div class="card border-0 shadow-sm h-100">
-                            <div class="card-body text-center">
-                                <div class="text-warning mb-2">
-                                    <i class="fas fa-clock fa-2x"></i>
-                                </div>
-                                <h5 class="card-title">Pendientes</h5>
-                                <h3 class="text-warning">0</h3>
-                                <small class="text-muted">Por cobrar</small>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-3 mb-3">
-                        <div class="card border-0 shadow-sm h-100">
-                            <div class="card-body text-center">
-                                <div class="text-info mb-2">
-                                    <i class="fas fa-dollar-sign fa-2x"></i>
-                                </div>
-                                <h5 class="card-title">Total Facturado</h5>
-                                <h3 class="text-info">$0</h3>
-                                <small class="text-muted">Este mes</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quick Actions -->
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card border-0 shadow-sm">
-                            <div class="card-header bg-white">
-                                <h5 class="card-title mb-0">
-                                    <i class="fas fa-rocket me-2"></i>Acciones Rápidas
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    @if($rol && $rol->nombre === 'Acudiente')
-                                    <div class="col-md-4 mb-3">
-                                        <a href="{{ route('matriculas.crear') }}" class="btn btn-primary btn-lg w-100">
-                                            <i class="fas fa-file-upload me-2"></i>
-                                            Nueva Matrícula
-                                        </a>
-                                    </div>
-                                    @endif
-                                    @if($rol && $rol->tienePermiso('gestionar_estudiantes'))
-                                    <div class="col-md-4 mb-3">
-                                        <a href="#" class="btn btn-primary btn-lg w-100">
-                                            <i class="fas fa-user-plus me-2"></i>
-                                            Nuevo Estudiante
-                                        </a>
-                                    </div>
-                                    @endif
-                                    @if($rol && $rol->tienePermiso('gestionar_docentes'))
-                                    <div class="col-md-4 mb-3">
-                                        <a href="#" class="btn btn-outline-primary btn-lg w-100">
-                                            <i class="fas fa-chalkboard-teacher me-2"></i>
-                                            Nuevo Docente
-                                        </a>
-                                    </div>
-                                    @endif
-                                    @if($rol && $rol->tienePermiso('ver_reportes_generales'))
-                                    <div class="col-md-4 mb-3">
-                                        <a href="#" class="btn btn-outline-primary btn-lg w-100">
-                                            <i class="fas fa-chart-line me-2"></i>
-                                            Ver Reportes
-                                        </a>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Recent Activity -->
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card border-0 shadow-sm">
-                            <div class="card-header bg-white">
-                                <h5 class="card-title mb-0">
-                                    <i class="fas fa-history me-2"></i>Actividad Reciente
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="text-center py-4">
-                                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                                    <p class="text-muted">No hay actividad reciente para mostrar.</p>
-                                    <p class="text-muted">¡Comienza creando tu primera cuenta de cobro!</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <!-- Grid métricas principales -->
+    <div class="row g-3 mb-4" id="metricsGrid">
+        <div class="col-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-icon bg-gradient-info"><i class="fas fa-users"></i></div>
+                <div class="metric-body">
+                    <span class="metric-label">Usuarios</span>
+                    <span class="metric-value">{{ $usuarios ?? '--' }}</span>
                 </div>
             </div>
         </div>
+        <div class="col-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-icon bg-gradient-success"><i class="fas fa-user-graduate"></i></div>
+                <div class="metric-body">
+                    <span class="metric-label">Estudiantes</span>
+                    <span class="metric-value">{{ $estudiantes ?? '--' }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-icon bg-gradient-warning"><i class="fas fa-tasks"></i></div>
+                <div class="metric-body">
+                    <span class="metric-label">Pendientes</span>
+                    <span class="metric-value">{{ $pendientes ?? '--' }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-icon bg-gradient-primary"><i class="fas fa-comments"></i></div>
+                <div class="metric-body">
+                    <span class="metric-label">Citas Orientación</span>
+                    <span class="metric-value">{{ $citas ?? '--' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones rápidas modernizadas -->
+    <div class="quick-actions mb-4">
+        <h5 class="section-title mb-3"><i class="fas fa-bolt me-2 text-primary"></i>Acciones Rápidas</h5>
+        <div class="actions-grid">
+            <button class="action-btn" data-action="nuevo-estudiante"><i class="fas fa-user-plus"></i><span>Nuevo Estudiante</span></button>
+            <button class="action-btn" data-action="nuevo-docente"><i class="fas fa-chalkboard-teacher"></i><span>Nuevo Docente</span></button>
+            <button class="action-btn" data-action="ver-reportes"><i class="fas fa-chart-line"></i><span>Ver Reportes</span></button>
+            <button class="action-btn" data-action="ver-horarios"><i class="fas fa-calendar-alt"></i><span>Horarios</span></button>
+        </div>
+    </div>
+
+    <!-- Social / integraciones estilo Uiverse ejemplo -->
+    <div class="integration-card mb-4">
+        <div class="uiverse-card" id="socialCard">
+            <span>Social</span>
+            <a class="social-link" href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+            <a class="social-link" href="#" title="GitHub"><i class="fab fa-github"></i></a>
+            <a class="social-link" href="#" title="Discord"><i class="fab fa-discord"></i></a>
+            <a class="social-link" href="#" title="Docs"><i class="fas fa-book"></i></a>
+        </div>
+    </div>
+
+    <!-- Actividad reciente -->
+    <div class="recent-activity mb-4">
+        <h5 class="section-title mb-3"><i class="fas fa-history me-2 text-primary"></i>Actividad Reciente</h5>
+        <ul class="timeline" id="activityTimeline">
+            <!-- Items llenados por JS o servidor -->
+        </ul>
     </div>
 </div>
 
-<!-- Logout Form -->
-<form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-    @csrf
-</form>
+@push('styles')
+<style>
+/* ===== Dashboard Redesign Styles (fase 1) ===== */
+/* Fondo global ahora en layout */
+.dashboard-title { font-weight:600; }
+.dashboard-subtitle { color:#555; font-size:0.95rem; }
+
+/* Métricas */
+.metric-tile { display:flex; gap:12px; background:#fff; border-radius:14px; padding:14px 16px; box-shadow:0 4px 12px rgba(0,0,0,.06); position:relative; overflow:hidden; min-height:90px; }
+.metric-tile:before { content:""; position:absolute; inset:0; background:linear-gradient(120deg,rgba(0,77,146,.08),rgba(0,77,146,0)); opacity:0; transition:.3s; }
+.metric-tile:hover:before { opacity:1; }
+.metric-icon { width:54px; height:54px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.4rem; }
+.bg-gradient-info { background:linear-gradient(135deg,#3b82f6,#06b6d4); }
+.bg-gradient-success { background:linear-gradient(135deg,#16a34a,#22c55e); }
+.bg-gradient-warning { background:linear-gradient(135deg,#f59e0b,#fbbf24); }
+.bg-gradient-primary { background:linear-gradient(135deg,#004d92,#3775bb); }
+.metric-body { display:flex; flex-direction:column; justify-content:center; }
+.metric-label { font-size:.75rem; text-transform:uppercase; letter-spacing:.5px; color:#666; }
+.metric-value { font-size:1.4rem; font-weight:600; color:#222; }
+
+/* Acciones rápidas */
+.quick-actions { background:#fff; border-radius:18px; padding:20px; box-shadow:0 5px 18px rgba(0,0,0,.07); }
+.section-title { font-weight:600; }
+.actions-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap:14px; }
+.action-btn { display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 14px; background:#f4f6fa; border:none; border-radius:16px; font-size:.85rem; font-weight:500; color:#222; cursor:pointer; transition:.25s; position:relative; }
+.action-btn i { font-size:1.4rem; color:#004d92; }
+.action-btn:hover { background:#e7eef7; box-shadow:0 6px 16px rgba(0,0,0,.08); transform:translateY(-3px); }
+.action-btn:active { transform:translateY(0); }
+
+/* Uiverse social card adaptada */
+.integration-card { display:flex; }
+.uiverse-card { position:relative; display:flex; align-items:center; justify-content:center; background:#e7e7e7; box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.24); transition:all .3s cubic-bezier(.25,.8,.25,1); overflow:hidden; height:60px; width:100%; max-width:420px; border-radius:14px; }
+.uiverse-card::before,.uiverse-card::after { position:absolute; display:flex; align-items:center; width:50%; height:100%; transition:.25s linear; z-index:1; content:""; }
+.uiverse-card::before { left:0; justify-content:flex-end; background:#4d60b6; }
+.uiverse-card::after { right:0; justify-content:flex-start; background:#4453a6; }
+.uiverse-card:hover { box-shadow:0 14px 28px rgba(0,0,0,.25),0 10px 10px rgba(0,0,0,.22); }
+.uiverse-card:hover span { opacity:0; z-index:-3; }
+.uiverse-card:hover::before { opacity:.5; transform:translateY(-100%); }
+.uiverse-card:hover::after { opacity:.5; transform:translateY(100%); }
+.uiverse-card span { position:absolute; display:flex; align-items:center; justify-content:center; width:100%; height:100%; color:#fff; font-size:20px; font-weight:600; opacity:1; transition:opacity .25s; z-index:2; }
+.uiverse-card .social-link { position:relative; display:flex; align-items:center; justify-content:center; width:25%; height:100%; color:#fff; font-size:22px; text-decoration:none; transition:.25s; }
+.uiverse-card .social-link:hover { background:rgba(249,244,255,.85); color:#222; animation:bounce_613 .4s linear; }
+@keyframes bounce_613 { 40%{transform:scale(1.3);}60%{transform:scale(.85);}80%{transform:scale(1.15);}100%{transform:scale(1);} }
+
+/* Timeline actividad */
+.recent-activity { background:#fff; border-radius:18px; padding:20px; box-shadow:0 5px 18px rgba(0,0,0,.07); }
+.timeline { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+.timeline li { position:relative; padding-left:28px; }
+.timeline li:before { content:""; position:absolute; left:8px; top:6px; width:10px; height:10px; background:#004d92; border-radius:50%; box-shadow:0 0 0 4px rgba(0,77,146,.2); }
+.timeline .item-title { font-weight:500; }
+.timeline .item-meta { font-size:.7rem; text-transform:uppercase; color:#666; letter-spacing:.5px; }
+
+/* Dark mode (placeholder) */
+body.dark .metric-tile, body.dark .quick-actions, body.dark .recent-activity { background:#1f2530; box-shadow:none; }
+body.dark .dashboard-subtitle, body.dark .metric-label, body.dark .timeline .item-meta { color:#bbb; }
+body.dark .metric-value, body.dark .dashboard-title { color:#f5f5f5; }
+
+@media (max-width: 768px){ .dashboard-header { flex-direction:column; align-items:flex-start; } }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const toggleDark = document.getElementById('toggleDark');
+  if(toggleDark){ toggleDark.addEventListener('click',()=>{ document.body.classList.toggle('dark'); }); }
+});
+</script>
+@endpush
 @endsection

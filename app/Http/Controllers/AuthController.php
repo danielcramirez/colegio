@@ -27,6 +27,18 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            $user = Auth::user();
+            // Redirecciones específicas por rol
+            if ($user && $user->roles_id) {
+                $rol = \App\Models\RolesModel::find($user->roles_id);
+                if ($rol) {
+                    if ($rol->nombre === 'Estudiante') {
+                        return redirect()->route('estudiantes.index');
+                    } elseif ($rol->nombre === 'Profesor') {
+                        return redirect()->route('docentes.grupos');
+                    }
+                }
+            }
             return redirect()->intended('dashboard');
         }
 
@@ -38,7 +50,23 @@ class AuthController extends Controller
     // Mostrar dashboard/menú principal
     public function dashboard()
     {
-        return view('dashboard');
+        // Métricas reales
+        $usuarios = \App\Models\User::count();
+        // Rol estudiante puede tener mayúsculas/minúsculas diferentes, normalizamos
+        $estudiantes = \App\Models\User::whereHas('rol', function($q){
+            $q->whereRaw('LOWER(nombre) = ?', ['estudiante']);
+        })->count();
+
+        // Citas de orientación activas (no cerradas)
+        $citas = \App\Models\OrientacionCita::where('estado','!=', \App\Models\OrientacionCita::ESTADO_CERRADA)->count();
+
+        // Reportes de disciplina abiertos (no archivados)
+        $reportesAbiertos = \App\Models\ReporteDisciplina::where('estado','!=', \App\Models\ReporteDisciplina::ESTADO_ARCHIVADO)->count();
+
+        // Pendientes: suma de activos (citas abiertas + reportes abiertos)
+        $pendientes = $citas + $reportesAbiertos;
+
+        return view('dashboard', compact('usuarios','estudiantes','citas','pendientes','reportesAbiertos'));
     }
 
     // Procesar logout

@@ -1,155 +1,96 @@
-
 @extends('layouts.app')
 
 @section('content')
-@php
-    $usuario = Auth::user();
-    $rol = App\Models\RolesModel::find($usuario->roles_id);
-@endphp
-<div class="container-fluid">
-    <div class="row">
-        <!-- Sidebar -->
-        <div class="col-md-3 col-lg-2 p-0">
-            <div class="sidebar">
-                <div class="p-3">
-                    <h6 class="text-white-50 text-uppercase">Menú Principal</h6>
-                </div>
-                <nav class="nav flex-column px-3">
-                    <a class="nav-link" href="{{ route('dashboard') }}">
-                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
-                    </a>
-                    @if($rol)
-                        @if($rol->tienePermiso('gestionar_usuarios'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-users-cog me-2"></i>Gestión de Usuarios
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_estudiantes'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-user-graduate me-2"></i>Estudiantes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_docentes'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-chalkboard-teacher me-2"></i>Docentes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_roles'))
-                            <a class="nav-link active" href="{{ route('roles.index') }}">
-                                <i class="fas fa-user-shield me-2"></i>Roles y Permisos
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('matricular_estudiantes'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-user-check me-2"></i>Matricular Estudiantes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_materias'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-book-open me-2"></i>Materias
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_cursos'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-layer-group me-2"></i>Cursos
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_horarios'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-calendar-alt me-2"></i>Horarios
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_disciplina'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-gavel me-2"></i>Disciplina
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('ver_reportes_generales'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-chart-bar me-2"></i>Reportes
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('gestionar_pagos'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-money-bill-wave me-2"></i>Pagos
-                            </a>
-                        @endif
-                        @if($rol->tienePermiso('configurar_sistema'))
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-cog me-2"></i>Configuración
-                            </a>
-                        @endif
-                    @endif
-                </nav>
-            </div>
+<section class="page-section">
+    <div class="page-header">
+        <div class="page-title">
+            <h1 class="h4 mb-0"><i class="fas fa-user-shield me-2 text-primary"></i>Crear nuevo rol</h1>
+            <p class="subtitle">Define los permisos y características del nuevo rol</p>
         </div>
-        <!-- Main Content -->
-        <div class="col-md-9 col-lg-10">
-            <div class="main-content p-4">
-                <h1>Crear nuevo rol</h1>
-                @if($errors->any())
-                    <div class="alert alert-danger">
-                        <ul>
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+        <div class="action-bar">
+            <a href="{{ route('roles.index') }}" class="btn-pro outline"><i class="fas fa-arrow-left me-1"></i>Volver</a>
+        </div>
+    </div>
+
+    @if($errors->any())
+        <div class="alert alert-danger shadow-sm border-0 rounded-3">
+            <ul class="mb-0 ps-3">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <x-form-card :title="'Datos del rol'">
+        <form action="{{ route('roles.guardar') }}" method="POST">
+            @csrf
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="nombre" class="form-label">Nombre del rol</label>
+                    <input type="text" name="nombre" id="nombre" class="form-control" required value="{{ old('nombre') }}">
+                </div>
+                <div class="col-md-6">
+                    <label for="descripcion" class="form-label">Descripción</label>
+                    <input type="text" name="descripcion" id="descripcion" class="form-control" required value="{{ old('descripcion') }}">
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0"><i class="fas fa-key me-2 text-primary"></i>Permisos por módulo</h5>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn-pro xs primary" id="marcar_todo"><i class="fas fa-check-double"></i> Marcar todo</button>
+                        <button type="button" class="btn-pro xs outline" id="desmarcar_todo"><i class="fas fa-times"></i> Desmarcar</button>
+                        <button type="button" class="btn-pro xs info" id="expandir_todo"><i class="fas fa-expand"></i> Expandir</button>
+                        <button type="button" class="btn-pro xs dark" id="contraer_todo"><i class="fas fa-compress"></i> Contraer</button>
                     </div>
-                @endif
-                <form action="{{ route('roles.guardar') }}" method="POST">
-                    @csrf
-                    <div class="mb-3">
-                        <label for="nombre" class="form-label">Nombre del rol</label>
-                        <input type="text" name="nombre" id="nombre" class="form-control" required value="{{ old('nombre') }}">
-                    </div>
-                    <div class="mb-3">
-                        <label for="descripcion" class="form-label">Descripción</label>
-                        <textarea name="descripcion" id="descripcion" class="form-control" required>{{ old('descripcion') }}</textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label d-block">Permisos por módulo</label>
-                        <div class="d-flex flex-wrap gap-2 mb-3">
-                            <button type="button" class="btn btn-outline-primary btn-sm" id="marcar_todo">Marcar todo</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" id="desmarcar_todo">Desmarcar todo</button>
-                            <button type="button" class="btn btn-outline-success btn-sm" id="expandir_todo">Expandir todo</button>
-                            <button type="button" class="btn btn-outline-dark btn-sm" id="contraer_todo">Contraer todo</button>
-                        </div>
-                        <div class="row g-3">
-                            @foreach($gruposPermisos as $modulo => $permisos)
-                                <div class="col-lg-6">
-                                    <div class="card h-100">
-                                        <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
-                                            <span>
-                                                {{ $modulo }}
-                                                <small class="ms-2 text-muted conteo-modulo" data-modulo="{{ Str::slug($modulo) }}" data-total="{{ count($permisos) }}">
-                                                    Seleccionados: <span class="seleccionados">0</span>/{{ count($permisos) }}
-                                                </small>
-                                            </span>
-                                            <div class="form-check form-check-inline m-0">
-                                                <input class="form-check-input marcar-modulo" type="checkbox" id="marcar_modulo_{{ Str::slug($modulo) }}" data-modulo="{{ Str::slug($modulo) }}">
-                                                <label class="form-check-label" for="marcar_modulo_{{ Str::slug($modulo) }}">Seleccionar todo</label>
-                                            </div>
-                                        </div>
-                                        <div class="card-body contenedor-permisos" data-modulo="{{ Str::slug($modulo) }}">
-                                            <div class="mb-3">
-                                                <input type="text" class="form-control form-control-sm buscador-modulo" placeholder="Buscar permisos en {{ $modulo }}" data-modulo="{{ Str::slug($modulo) }}">
-                                            </div>
-                                            <div class="row">
-                                                @foreach($permisos as $permiso => $desc)
-                                                    <div class="col-md-12 permiso-row" data-etiqueta="{{ Str::lower($desc) }}" data-modulo="{{ Str::slug($modulo) }}">
-                                                        <div class="form-check mb-2">
-                                                            <input class="form-check-input permiso-item permiso-{{ Str::slug($modulo) }}" type="checkbox" name="permisos[]" value="{{ $permiso }}" id="permiso_{{ $permiso }}">
-                                                            <label class="form-check-label" for="permiso_{{ $permiso }}">{{ $desc }}</label>
-                                                        </div>
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        </div>
+                </div>
+
+                <div class="row g-3">
+                    @foreach($gruposPermisos as $modulo => $permisos)
+                        <div class="col-lg-6">
+                            <div class="pro-card h-100">
+                                <div class="pro-card-header d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold">
+                                        {{ $modulo }}
+                                        <small class="ms-2 text-muted conteo-modulo" data-modulo="{{ Str::slug($modulo) }}" data-total="{{ count($permisos) }}">
+                                            (<span class="seleccionados">0</span>/{{ count($permisos) }})
+                                        </small>
+                                    </span>
+                                    <div class="form-check m-0">
+                                        <input class="form-check-input marcar-modulo" type="checkbox" id="marcar_modulo_{{ Str::slug($modulo) }}" data-modulo="{{ Str::slug($modulo) }}">
+                                        <label class="form-check-label small" for="marcar_modulo_{{ Str::slug($modulo) }}">Seleccionar todo</label>
                                     </div>
                                 </div>
-                            @endforeach
+                                <div class="pro-card-body contenedor-permisos" data-modulo="{{ Str::slug($modulo) }}">
+                                    <input type="text" class="form-control form-control-sm mb-3 buscador-modulo" placeholder="Buscar permisos..." data-modulo="{{ Str::slug($modulo) }}">
+                                    <div class="row">
+                                        @foreach($permisos as $permiso => $desc)
+                                            <div class="col-12 permiso-row" data-etiqueta="{{ Str::lower($desc) }}" data-modulo="{{ Str::slug($modulo) }}">
+                                                <div class="form-check mb-2">
+                                                    <input class="form-check-input permiso-item permiso-{{ Str::slug($modulo) }}" type="checkbox" name="permisos[]" value="{{ $permiso }}" id="permiso_{{ $permiso }}">
+                                                    <label class="form-check-label" for="permiso_{{ $permiso }}">{{ $desc }}</label>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="pro-card-footer d-flex justify-content-end gap-2 mt-3">
+                <a href="{{ route('roles.index') }}" class="btn-pro outline"><i class="fas fa-arrow-left me-1"></i>Cancelar</a>
+                <button type="submit" class="btn-pro success"><i class="fas fa-save me-1"></i>Guardar rol</button>
+            </div>
+        </form>
+    </x-form-card>
+</section>
+@endsection
+
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -157,13 +98,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const desmarcarTodo = document.getElementById('desmarcar_todo');
     const expandirTodo = document.getElementById('expandir_todo');
     const contraerTodo = document.getElementById('contraer_todo');
+
     function actualizarConteoModulo(modulo) {
         const items = document.querySelectorAll(`.permiso-${modulo}`);
         const seleccionados = Array.from(items).filter(it => it.checked).length;
         const contenedor = document.querySelector(`.conteo-modulo[data-modulo="${modulo}"]`);
-        if (contenedor) {
-            contenedor.querySelector('.seleccionados').textContent = seleccionados;
-        }
+        if (contenedor) contenedor.querySelector('.seleccionados').textContent = seleccionados;
         const toggle = document.getElementById(`marcar_modulo_${modulo}`);
         if (toggle) {
             const total = items.length;
@@ -171,86 +111,60 @@ document.addEventListener('DOMContentLoaded', function() {
             toggle.checked = seleccionados === total;
         }
     }
+
     function actualizarTodosLosConteos() {
         document.querySelectorAll('.conteo-modulo').forEach(el => {
             actualizarConteoModulo(el.getAttribute('data-modulo'));
         });
     }
-    if (marcarTodo) marcarTodo.addEventListener('click', () => {
+
+    marcarTodo?.addEventListener('click', () => {
         document.querySelectorAll('.permiso-item').forEach(cb => cb.checked = true);
         document.querySelectorAll('.marcar-modulo').forEach(cb => cb.checked = true);
         actualizarTodosLosConteos();
     });
-    if (desmarcarTodo) desmarcarTodo.addEventListener('click', () => {
+
+    desmarcarTodo?.addEventListener('click', () => {
         document.querySelectorAll('.permiso-item').forEach(cb => cb.checked = false);
         document.querySelectorAll('.marcar-modulo').forEach(cb => cb.checked = false);
         actualizarTodosLosConteos();
     });
 
-    // Expandir/Contraer todo
-    function setModulosVisibles(visible) {
-        document.querySelectorAll('.contenedor-permisos').forEach(body => {
-            if (visible) {
-                body.classList.remove('d-none');
-            } else {
-                body.classList.add('d-none');
-            }
-        });
-    }
-    if (expandirTodo) expandirTodo.addEventListener('click', () => setModulosVisibles(true));
-    if (contraerTodo) contraerTodo.addEventListener('click', () => setModulosVisibles(false));
+    const setModulosVisibles = visible => {
+        document.querySelectorAll('.contenedor-permisos')
+            .forEach(body => body.classList.toggle('d-none', !visible));
+    };
+
+    expandirTodo?.addEventListener('click', () => setModulosVisibles(true));
+    contraerTodo?.addEventListener('click', () => setModulosVisibles(false));
 
     document.querySelectorAll('.marcar-modulo').forEach(cb => {
-        cb.addEventListener('change', (e) => {
-            const modulo = e.target.getAttribute('data-modulo');
-            const rows = document.querySelectorAll(`.permiso-row[data-modulo="${modulo}"]`);
-            rows.forEach(row => {
-                const visible = !row.classList.contains('d-none');
-                const input = row.querySelector(`.permiso-${modulo}`);
-                if (input && (visible || rows.length === document.querySelectorAll(`.permiso-${modulo}`).length)) {
-                    input.checked = e.target.checked;
-                }
-            });
+        cb.addEventListener('change', e => {
+            const modulo = e.target.dataset.modulo;
+            document.querySelectorAll(`.permiso-${modulo}`).forEach(it => it.checked = e.target.checked);
             actualizarConteoModulo(modulo);
         });
     });
 
-    // Cambios individuales actualizan conteos e indeterminate
     document.querySelectorAll('.permiso-item').forEach(cb => {
-        cb.addEventListener('change', (e) => {
-            const clases = Array.from(e.target.classList);
-            const moduloClass = clases.find(c => c.startsWith('permiso-') && c !== 'permiso-item');
-            if (moduloClass) {
-                const modulo = moduloClass.replace('permiso-','');
-                actualizarConteoModulo(modulo);
-            }
-        })
+        cb.addEventListener('change', e => {
+            const modulo = e.target.className.match(/permiso-(\S+)/)[1];
+            actualizarConteoModulo(modulo);
+        });
     });
 
-    // Buscador por módulo
     document.querySelectorAll('.buscador-modulo').forEach(inp => {
-        inp.addEventListener('input', (e) => {
+        inp.addEventListener('input', e => {
             const q = e.target.value.trim().toLowerCase();
-            const modulo = e.target.getAttribute('data-modulo');
-            const rows = document.querySelectorAll(`.permiso-row[data-modulo="${modulo}"]`);
-            rows.forEach(row => {
-                const etiqueta = row.getAttribute('data-etiqueta');
-                const visible = q === '' || etiqueta.includes(q);
+            const modulo = e.target.dataset.modulo;
+            document.querySelectorAll(`.permiso-row[data-modulo="${modulo}"]`).forEach(row => {
+                const visible = q === '' || row.dataset.etiqueta.includes(q);
                 row.classList.toggle('d-none', !visible);
             });
         });
     });
 
-    // Inicializar conteos
     actualizarTodosLosConteos();
 });
 </script>
 @endpush
-                    <button type="submit" class="btn btn-success">Crear rol</button>
-                    <a href="{{ route('roles.index') }}" class="btn btn-secondary">Cancelar</a>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
